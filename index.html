@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mi CodePen Local — WoW Edition</title>
+<title>Yaniel CodePen Local</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"><\/script>
 <style>
   :root {
     --bg: #1e1e1e; --panel: #252526; --panel2: #2d2d30; --border: #3c3c3c;
@@ -177,6 +186,49 @@ button.secondary:hover,.toggle-sidebar:hover{background:#363b47}
 .settings-field textarea{min-height:74px;resize:vertical;font-family:Consolas,monospace}
 .settings-help{font-size:11px;color:#969daa;line-height:1.45}
 @media(max-width:800px){.sidebar{position:absolute;z-index:100;height:100%}.editor-panel{height:56%;width:100%!important}.editor-container{grid-template-columns:repeat(3,minmax(220px,1fr));overflow-x:auto}.editor-container textarea{min-width:220px}.preview-panel{height:44%;width:100%}.settings-grid{grid-template-columns:1fr}}
+
+/* CodePen classic workspace */
+:root{--cp-green:#47cf73;--cp-bg:#15171c;--cp-border:#353943}
+body{background:var(--cp-bg);font-family:Inter,system-ui,sans-serif}
+.app-main{min-width:0}
+header{background:#17191f;border-bottom:1px solid var(--cp-border)}
+header h1 span{color:var(--cp-green)}
+.work-area{flex-direction:column;gap:0;min-height:0}
+.editor-panel{width:100%!important;height:52%;min-height:180px;min-width:0;border:0;display:flex}
+.editor-panel>.tabs{display:none}
+.editor-container{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#101116;min-height:0;overflow:hidden}
+.code-panel{display:flex;flex-direction:column;min-width:0;min-height:0;background:#1d1f26;border-right:1px solid #101116}
+.code-panel-head{height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#252832;border-bottom:1px solid #383c47;color:#f1f3f5;font-size:12px}
+.panel-file{display:flex;align-items:center;gap:8px;font-weight:650}
+.file-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.html-dot{background:#e34c26}.css-dot{background:#264de4}.js-dot{background:#f1e05a}
+.panel-actions{display:flex;gap:4px}
+.panel-action{padding:3px 7px;background:transparent!important;color:#aeb4bf!important;border:0!important;font-size:13px}
+.panel-action:hover{background:#3a3e49!important;color:white!important}
+.code-panel textarea{display:none!important}
+.CodeMirror{height:100%;flex:1;background:#1d1f26;color:#f2f2f2;font:13px/1.6 'SFMono-Regular',Consolas,monospace}
+.CodeMirror-gutters{background:#1d1f26;border-right:1px solid #30343d}
+.CodeMirror-linenumber{color:#626976}
+.CodeMirror-cursor{border-left:1px solid #fff}
+.CodeMirror-selected{background:#344054!important}
+.code-panel.maximized{grid-column:1/-1;grid-row:1/-1}
+.code-panel.collapsed{min-width:44px;width:44px}
+.code-panel.collapsed .CodeMirror,.code-panel.collapsed .panel-file{display:none}
+.code-panel.collapsed .code-panel-head{height:100%;writing-mode:vertical-rl;justify-content:flex-start;padding:10px 0}
+.editor-panel{height:52%}
+.preview-panel{height:48%;flex:none;min-height:120px;border-top:4px solid #343844}
+.preview-header{background:#252832}
+.console-panel.open{height:170px;flex:0 0 170px}
+.console-command{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid #343844;background:#15171c}
+.console-command span{color:var(--cp-green);font:16px monospace}
+.console-command input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f2f2f2;font:13px monospace}
+.console-command button{padding:4px 12px}
+.status-bar{background:#17191f;border-top:1px solid #343844;color:#aeb4bf}
+button,select{background:var(--cp-green);color:#101510}
+button.secondary,.toggle-sidebar{background:#292d37;color:#e7e9ed;border:1px solid #414653}
+.splitter{display:none}
+@media(max-width:850px){.editor-panel{height:58%}.editor-container{grid-template-columns:repeat(3,minmax(260px,1fr));overflow-x:auto}.preview-panel{height:42%}.code-panel{min-width:260px}.CodeMirror{min-width:260px}.settings-grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{gap:4px;padding:6px}header h1{font-size:12px}.editor-panel{height:60%}.preview-panel{height:40%}.editor-container{grid-template-columns:repeat(3,minmax(240px,1fr))}}
 </style>
 </head>
 <body>
@@ -209,10 +261,10 @@ button.secondary:hover,.toggle-sidebar:hover{background:#363b47}
         <button class="tab" data-tab="css">CSS</button>
         <button class="tab" data-tab="js">JS</button>
       </div>
-      <div class="editor-container">
-        <textarea id="html" class="active" spellcheck="false"></textarea>
-        <textarea id="css" spellcheck="false"></textarea>
-        <textarea id="js" spellcheck="false"></textarea>
+      <div class="editor-container" id="editorGrid">
+        <section class="code-panel" data-editor="html"><div class="code-panel-head"><span class="panel-file"><i class="file-dot html-dot"></i> index.html</span><span class="panel-actions"><button class="panel-action" data-panel-action="maximize" title="Maximizar">□</button><button class="panel-action" data-panel-action="collapse" title="Minimizar">−</button><button class="panel-action" data-panel-action="settings" title="Ajustes HTML">⚙</button></span></div><textarea id="html" spellcheck="false"></textarea></section>
+        <section class="code-panel" data-editor="css"><div class="code-panel-head"><span class="panel-file"><i class="file-dot css-dot"></i> style.css</span><span class="panel-actions"><button class="panel-action" data-panel-action="maximize" title="Maximizar">□</button><button class="panel-action" data-panel-action="collapse" title="Minimizar">−</button><button class="panel-action" data-panel-action="settings" title="Ajustes CSS">⚙</button></span></div><textarea id="css" spellcheck="false"></textarea></section>
+        <section class="code-panel" data-editor="js"><div class="code-panel-head"><span class="panel-file"><i class="file-dot js-dot"></i> script.js</span><span class="panel-actions"><button class="panel-action" data-panel-action="maximize" title="Maximizar">□</button><button class="panel-action" data-panel-action="collapse" title="Minimizar">−</button><button class="panel-action" data-panel-action="settings" title="Ajustes JavaScript">⚙</button></span></div><textarea id="js" spellcheck="false"></textarea></section>
       </div>
     </div>
 
@@ -238,7 +290,7 @@ button.secondary:hover,.toggle-sidebar:hover{background:#363b47}
       <button id="clearConsoleBtn">Limpiar</button>
       <button id="toggleConsoleBtn" style="margin-left:auto;">▼ Ocultar</button>
     </div>
-    <div class="console-output" id="consoleOutput"></div>
+    <div class="console-output" id="consoleOutput"></div><form class="console-command" id="consoleCommandForm"><span>›</span><input id="consoleCommand" autocomplete="off" spellcheck="false" placeholder="Escribe una expresión y pulsa Enter..."><button type="submit">Run</button></form>
   </div>
 
   <div class="status-bar">
@@ -316,6 +368,20 @@ try {
 const $ = (id) => document.getElementById(id);
 
 const htmlEl = $('html');
+const codeEditors = {};
+const editorModes = {html:"htmlmixed",css:"css",js:"javascript"};
+function initCodeEditors(){
+  if(!window.CodeMirror){statusLine.textContent="Editor básico activo (sin conexión para cargar resaltado)";return;}
+  [htmlEl,cssEl,jsEl].forEach(el=>{
+    const cm=CodeMirror.fromTextArea(el,{mode:editorModes[el.id],theme:"material-darker",lineNumbers:true,lineWrapping:false,indentUnit:Number(penSettings.indent)||2,tabSize:Number(penSettings.indent)||2,indentWithTabs:penSettings.indent==="tab",autoCloseBrackets:true,matchBrackets:true,styleActiveLine:true});
+    codeEditors[el.id]=cm;
+    cm.on("change",()=>{cm.save();scheduleRun();});
+  });
+}
+function saveCodeEditors(){Object.values(codeEditors).forEach(cm=>cm.save());}
+function refreshCodeEditors(){Object.values(codeEditors).forEach(cm=>cm.refresh());}
+function setEditorValue(id,value){if(codeEditors[id])codeEditors[id].setValue(value||"");else $(id).value=value||"";}
+
 const cssEl = $('css');
 const jsEl = $('js');
 const preview = $('preview');
@@ -365,14 +431,15 @@ function loadAll() {
 }
 
 function syncCurrentPenFromEditors() {
+  saveCodeEditors();
   const pen = getCurrentPen();
   if (!pen) return;
   pen.html = htmlEl.value; pen.css = cssEl.value; pen.js = jsEl.value;
 }
 
 function loadPenIntoEditors(pen) {
-  htmlEl.value = pen.html || ''; cssEl.value = pen.css || ''; jsEl.value = pen.js || '';
-  updateStatusInfo();
+  setEditorValue("html",pen.html); setEditorValue("css",pen.css); setEditorValue("js",pen.js);
+  updateStatusInfo(); refreshCodeEditors();
 }
 
 function renderPensList() {
@@ -447,6 +514,7 @@ function applyPenSettings(){penSettings={title:$('settingTitle').value.trim(),ht
 function resourceTags(value,kind){return String(value||'').split(String.fromCharCode(10)).map(v=>v.trim()).filter(v=>v.toLowerCase().startsWith('https://')).slice(0,20).map(url=>kind==='css'?'<link rel="stylesheet" href="'+url.replace(/"/g,'&quot;')+'">':'<script src="'+url.replace(/"/g,'&quot;')+'"><\/script>').join('');}
 
 function buildDocument() {
+  saveCodeEditors();
   return `<!DOCTYPE html>
 <html class="${escapeHtml(penSettings.htmlClasses)}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${penSettings.head}${resourceTags(penSettings.externalCss,"css")}<style>${cssEl.value}</style></head>
 <body>
@@ -464,6 +532,7 @@ ${resourceTags(penSettings.externalJs,"js")}
   console.warn = function(...a) { send('warn', a); _warn.apply(console, a); };
   console.error = function(...a) { send('error', a); _error.apply(console, a); };
   window.addEventListener('error', e => send('error', [e.message + ' (línea ' + e.lineno + ')']));
+  window.addEventListener("message",e=>{if(e.source!==parent||e.data?.type!=="yaniel-console-eval")return;try{const value=(0,eval)(e.data.code);send("log",[value===undefined?"undefined":value]);}catch(err){send("error",[err.message]);}});
   window.addEventListener('unhandledrejection', e => send('error', ['Unhandled: ' + (e.reason?.message || e.reason)]));
   try { ${jsEl.value} } catch(e) { send('error', [e.message]); }
 })();
@@ -965,6 +1034,18 @@ document.addEventListener('keydown', (e) => {
 });
 
 [htmlEl, cssEl, jsEl].forEach(el => el.addEventListener('input', scheduleRun));
+function setupClassicControls(){
+  document.querySelectorAll(".panel-action").forEach(btn=>btn.addEventListener("click",()=>{
+    const panel=btn.closest(".code-panel"),action=btn.dataset.panelAction;
+    if(action==="maximize"){const was=panel.classList.contains("maximized");document.querySelectorAll(".code-panel").forEach(p=>p.classList.remove("maximized"));if(!was)panel.classList.add("maximized");}
+    if(action==="collapse")panel.classList.toggle("collapsed");
+    if(action==="settings"){currentTab=panel.dataset.editor;openPenSettings();}
+    refreshCodeEditors();
+  }));
+  $("consoleCommandForm").addEventListener("submit",e=>{e.preventDefault();const code=$("consoleCommand").value.trim();if(!code)return;addConsoleLine("log",["> "+code]);preview.contentWindow?.postMessage({type:"yaniel-console-eval",code},"*");$("consoleCommand").value="";});
+  window.addEventListener("resize",refreshCodeEditors);
+}
+
 
 function init() {
   $('settingsBtn').addEventListener('click',openPenSettings);
@@ -977,10 +1058,13 @@ function init() {
   const sv = localStorage.getItem(SIDEBAR_KEY);
   if (sv === '0') sidebar.classList.add('hidden');
   loadAll();
+  initCodeEditors();
+  setupClassicControls();
   const pen = getCurrentPen();
   if (pen) loadPenIntoEditors(pen);
   renderPensList();
   run();
+  setTimeout(refreshCodeEditors,100);
 }
 
 init();
