@@ -4,7 +4,10 @@ Editor local de HTML, CSS y JavaScript con vista previa en tiempo real. Está pe
 
 ## Funciones
 
-- Interfaz inspirada en el editor clásico de CodePen, con los tres paneles HTML, CSS y JS visibles simultáneamente.
+- Espacio de trabajo inspirado en el editor clásico de CodePen: tres paneles HTML, CSS y JavaScript simultáneos, vista previa y consola inferior.
+- Editores CodeMirror 5 con números de línea, resaltado HTML/CSS/JavaScript, cierre automático de paréntesis y coincidencia de corchetes. Si no hay conexión, quedan disponibles los campos de texto básicos.
+- Controles por panel para maximizar, minimizar y abrir ajustes.
+- Consola con campo para ejecutar expresiones JavaScript en el contexto de la vista previa.
 - Ajustes del Pen: título, clases de `<html>`, contenido de `<head>`, hojas de estilo y scripts externos HTTPS.
 - Preferencia de actualización automática de la vista previa y tamaño de indentación.
 - Guardado local manual mediante el botón **Save** y atajo Ctrl + S.
@@ -26,7 +29,7 @@ Editor local de HTML, CSS y JavaScript con vista previa en tiempo real. Está pe
 3. Edita HTML, CSS y JS; la vista previa se actualiza automáticamente.
 4. Usa **Exportar** para guardar el resultado como un archivo HTML independiente. Abre **Settings** para configurar recursos externos y opciones del Pen.
 
-No necesita PHP, Node.js, base de datos ni conexión a Internet para las funciones principales.
+No necesita PHP, Node.js ni base de datos. La ejecución, el guardado local y la vista previa funcionan en el navegador. El resaltado de sintaxis usa CodeMirror desde CDN y necesita conexión a Internet; sin conexión se activa el editor de texto de respaldo.
 
 ## Atajos
 
@@ -63,7 +66,8 @@ Por seguridad y estabilidad, la importación limita el archivo a 2 MB, a 100 pro
 - La vista previa usa un iframe con atributo `sandbox` y no concede acceso `allow-same-origin`.
 - La consola solo acepta mensajes procedentes de la ventana de vista previa activa y valida el formato de los datos.
 - El código que escribes se ejecuta dentro de la vista previa. No ejecutes código de fuentes desconocidas.
-- Los recursos externos solo se cargan cuando configuras sus URL HTTPS en **Settings**; esto requiere conexión a Internet. Los procesadores privados de CodePen no están incluidos.
+- CodeMirror se carga desde cdnjs para ofrecer resaltado y edición avanzada; requiere conexión a Internet. Sin conexión, la aplicación conserva un editor de texto de respaldo.
+- Los recursos externos solo se cargan cuando configuras sus URL HTTPS en **Settings**; esto requiere conexión a Internet. Los procesadores, almacenamiento en la nube, cuentas y servicios privados de CodePen no están incluidos.
 - El formateador integrado realiza una limpieza conservadora de espacios finales. No pretende reemplazar un formateador completo basado en parsers de CSS y JavaScript.
 
 ## Compatibilidad
