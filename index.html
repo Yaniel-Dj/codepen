@@ -6,13 +6,13 @@
 <title>Yaniel CodePen Local</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <style>
   :root {
     --bg: #1e1e1e; --panel: #252526; --panel2: #2d2d30; --border: #3c3c3c;
@@ -211,7 +211,7 @@ header h1 span{color:var(--cp-green)}
 .CodeMirror-linenumber{color:#626976}
 .CodeMirror-cursor{border-left:1px solid #fff}
 .CodeMirror-selected{background:#344054!important}
-.code-panel.maximized{grid-column:1/-1;grid-row:1/-1}
+.code-panel.maximized{grid-column:1/-1;grid-row:1/-1}.editor-container:has(.maximized){grid-template-columns:1fr}.editor-container:has(.maximized) .code-panel:not(.maximized){display:none}
 .code-panel.collapsed{min-width:44px;width:44px}
 .code-panel.collapsed .CodeMirror,.code-panel.collapsed .panel-file{display:none}
 .code-panel.collapsed .code-panel-head{height:100%;writing-mode:vertical-rl;justify-content:flex-start;padding:10px 0}
@@ -659,7 +659,10 @@ $('importFileInput').addEventListener('change', (e) => {
 
 $('formatBtn').addEventListener('click', () => {
   try {
-    cssEl.value = formatCSS(cssEl.value); jsEl.value = formatJS(jsEl.value);
+    saveCodeEditors();
+    const formattedCss=formatCSS(cssEl.value),formattedJs=formatJS(jsEl.value);
+    if(codeEditors.css)codeEditors.css.setValue(formattedCss);else cssEl.value=formattedCss;
+    if(codeEditors.js)codeEditors.js.setValue(formattedJs);else jsEl.value=formattedJs;
     syncCurrentPenFromEditors(); saveAll(); run();
     statusLine.textContent = '✨ Formateado';
   } catch (e) { statusLine.textContent = '⚠ Error: ' + e.message; }
