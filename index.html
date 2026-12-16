@@ -297,7 +297,6 @@ button.secondary,.toggle-sidebar{background:#292d37;color:#e7e9ed;border:1px sol
 // ESTADO
 // ============================================================
 const STORAGE_KEY = 'mipen-local-v1';
-const SIDEBAR_KEY = 'mipen-sidebar-visible';
 const PROGRESS_KEY = 'mipen-progress';
 
 let pens = [];
@@ -335,7 +334,7 @@ const jsEl = $('js');
 const preview = $('preview');
 const consoleOutput = $('consoleOutput');
 const consolePanel = $('consolePanel');
-const autoRun = $('autoRun');
+
 const statusLine = $('statusLine');
 const statusInfo = $('statusInfo');
 const previewStatus = $('previewStatus');
@@ -458,7 +457,7 @@ const defaultPenSettings={title:'',htmlClasses:'',head:'',externalCss:'',externa
 let penSettings=(()=>{try{return {...defaultPenSettings,...JSON.parse(localStorage.getItem(PEN_SETTINGS_KEY)||'{}')};}catch(e){return {...defaultPenSettings};}})();
 function persistPenSettings(){try{localStorage.setItem(PEN_SETTINGS_KEY,JSON.stringify(penSettings));}catch(e){statusLine.textContent='⚠ No se pudieron guardar los ajustes';}}
 function openPenSettings(){const p=getCurrentPen();$('settingTitle').value=p?.name||penSettings.title||'';$('htmlClasses').value=penSettings.htmlClasses;$('headContent').value=penSettings.head;$('externalCss').value=penSettings.externalCss;$('externalJs').value=penSettings.externalJs;$('indentSize').value=penSettings.indent;$('autoPreview').checked=penSettings.autoPreview;$('settingsModal').classList.add('open');}
-function applyPenSettings(){penSettings={title:$('settingTitle').value.trim(),htmlClasses:$('htmlClasses').value.trim(),head:$('headContent').value,externalCss:$('externalCss').value,externalJs:$('externalJs').value,indent:$('indentSize').value,autoPreview:$('autoPreview').checked};const p=getCurrentPen();if(p&&penSettings.title){p.name=penSettings.title;renderPensList();}persistPenSettings();$('autoRun').checked=penSettings.autoPreview;$('settingsModal').classList.remove('open');run();}
+function applyPenSettings(){penSettings={title:$('settingTitle').value.trim(),htmlClasses:$('htmlClasses').value.trim(),head:$('headContent').value,externalCss:$('externalCss').value,externalJs:$('externalJs').value,indent:$('indentSize').value,autoPreview:$('autoPreview').checked};const p=getCurrentPen();if(p&&penSettings.title){p.name=penSettings.title;renderPensList();}persistPenSettings();$('settingsModal').classList.remove('open');run();}
 function resourceTags(value,kind){return String(value||'').split(String.fromCharCode(10)).map(v=>v.trim()).filter(v=>v.toLowerCase().startsWith('https://')).slice(0,20).map(url=>kind==='css'?'<link rel="stylesheet" href="'+url.replace(/"/g,'&quot;')+'">':'<script src="'+url.replace(/"/g,'&quot;')+'"><\/script>').join('');}
 
 function buildDocument() {
@@ -497,18 +496,13 @@ function run() {
     preview.srcdoc = buildDocument(); saveAll();
     previewStatus.textContent = 'Listo';
     statusLine.textContent = '✅ Ejecutado · ' + new Date().toLocaleTimeString();
-    if (tutorPanel.classList.contains('open')) {
-      const at = document.querySelector('.tutor-tab.active')?.dataset.ttab;
-      if (at === 'lesson') renderLesson();
-      if (at === 'tips') renderTips();
-    }
   }, 30);
   updateStatusInfo();
 }
 
 function scheduleRun() {
   updateStatusInfo();
-  if (!autoRun.checked || !penSettings.autoPreview) { saveAll(); return; }
+  if (!penSettings.autoPreview) { saveAll(); return; }
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(run, 500);
 }
@@ -560,15 +554,6 @@ $('toggleConsoleBtn').addEventListener('click', () => {
   consolePanel.classList.toggle('open');
   $('toggleConsoleBtn').textContent = consolePanel.classList.contains('open') ? '▼ Ocultar' : '▲ Mostrar';
 });
-$('newPenBtn').addEventListener('click', () => {
-  const n = prompt('Nombre del nuevo pen:', 'Nuevo pen');
-  if (n) createPen(n.trim() || 'Nuevo pen');
-});
-$('toggleSidebarBtn').addEventListener('click', () => {
-  sidebar.classList.toggle('hidden');
-  try { localStorage.setItem(SIDEBAR_KEY, sidebar.classList.contains('hidden') ? '0' : '1'); } catch (e) {}
-});
-
 document.querySelectorAll('.responsive-btns button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.responsive-btns button').forEach(b => b.classList.remove('active'));
@@ -583,11 +568,6 @@ document.querySelectorAll('.responsive-btns button').forEach(btn => {
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
   if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); $('saveBtn').click(); }
-  if ((e.ctrlKey || e.metaKey) && ['1', '2', '3'].includes(e.key)) {
-    e.preventDefault();
-    const tabs = ['html', 'css', 'js'];
-    document.querySelector(`.tab[data-tab="${tabs[parseInt(e.key) - 1]}"]`)?.click();
-  }
   if (e.key === 'Tab' && document.activeElement?.tagName === 'TEXTAREA') {
     e.preventDefault();
     const el = document.activeElement;
