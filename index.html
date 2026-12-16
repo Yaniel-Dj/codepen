@@ -442,8 +442,8 @@ const PEN_SETTINGS_KEY='mipen-codepen-settings-v1';
 const defaultPenSettings={title:'',htmlClasses:'',head:'',externalCss:'',externalJs:'',indent:'2',autoPreview:true};
 let penSettings=(()=>{try{return {...defaultPenSettings,...JSON.parse(localStorage.getItem(PEN_SETTINGS_KEY)||'{}')};}catch(e){return {...defaultPenSettings};}})();
 function persistPenSettings(){try{localStorage.setItem(PEN_SETTINGS_KEY,JSON.stringify(penSettings));}catch(e){statusLine.textContent='⚠ No se pudieron guardar los ajustes';}}
-function openPenSettings(){const p=getCurrentPen();$('settingTitle').value=penSettings.title||p?.name||'';$('htmlClasses').value=penSettings.htmlClasses;$('headContent').value=penSettings.head;$('externalCss').value=penSettings.externalCss;$('externalJs').value=penSettings.externalJs;$('indentSize').value=penSettings.indent;$('autoPreview').checked=penSettings.autoPreview;$('settingsModal').classList.add('open');}
-function applyPenSettings(){penSettings={title:$('settingTitle').value.trim(),htmlClasses:$('htmlClasses').value.trim(),head:$('headContent').value,externalCss:$('externalCss').value,externalJs:$('externalJs').value,indent:$('indentSize').value,autoPreview:$('autoPreview').checked};const p=getCurrentPen();if(p&&penSettings.title){p.name=penSettings.title;renderPensList();}persistPenSettings();$('settingsModal').classList.remove('open');run();}
+function openPenSettings(){const p=getCurrentPen();$('settingTitle').value=p?.name||penSettings.title||'';$('htmlClasses').value=penSettings.htmlClasses;$('headContent').value=penSettings.head;$('externalCss').value=penSettings.externalCss;$('externalJs').value=penSettings.externalJs;$('indentSize').value=penSettings.indent;$('autoPreview').checked=penSettings.autoPreview;$('settingsModal').classList.add('open');}
+function applyPenSettings(){penSettings={title:$('settingTitle').value.trim(),htmlClasses:$('htmlClasses').value.trim(),head:$('headContent').value,externalCss:$('externalCss').value,externalJs:$('externalJs').value,indent:$('indentSize').value,autoPreview:$('autoPreview').checked};const p=getCurrentPen();if(p&&penSettings.title){p.name=penSettings.title;renderPensList();}persistPenSettings();$('autoRun').checked=penSettings.autoPreview;$('settingsModal').classList.remove('open');run();}
 function resourceTags(value,kind){return String(value||'').split(String.fromCharCode(10)).map(v=>v.trim()).filter(v=>v.toLowerCase().startsWith('https://')).slice(0,20).map(url=>kind==='css'?'<link rel="stylesheet" href="'+url.replace(/"/g,'&quot;')+'">':'<script src="'+url.replace(/"/g,'&quot;')+'"><\/script>').join('');}
 
 function buildDocument() {
@@ -909,7 +909,7 @@ const CHEATSHEET = {
   'HTML básico': `<pre>&lt;h1&gt;Título&lt;/h1&gt;\n&lt;p&gt;Párrafo&lt;/p&gt;\n&lt;a href="url"&gt;Enlace&lt;/a&gt;\n&lt;img src="foto.jpg" alt="desc"&gt;\n&lt;ul&gt;&lt;li&gt;Item&lt;/li&gt;&lt;/ul&gt;\n&lt;button&gt;Click&lt;/button&gt;\n&lt;input type="text"&gt;\n&lt;div class="caja"&gt;...&lt;/div&gt;</pre>`,
   'CSS básico': `<pre>selector {\n  color: red;\n  background: #eee;\n  padding: 10px;\n  margin: 5px;\n  border: 1px solid #333;\n  border-radius: 6px;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 10px;\n}\n\n.clase { }\n#id { }\n:hover { }</pre>`,
   'JS básico': `<pre>const nombre = "Ana";\nlet edad = 25;\n\nfunction saludar() { }\nconst arrow = () => { };\n\nconst el = document.getElementById('btn');\nel.textContent = "Nuevo";\nel.style.color = "red";\nel.classList.add('activo');\nel.addEventListener('click', () => {\n  console.log('Clic');\n});\n\nconst lista = [1, 2, 3];\nlista.forEach(x => console.log(x));</pre>`,
-  'Atajos': `<pre>Ctrl+Enter  → Ejecutar\nCtrl+S      → Exportar\nCtrl+1/2/3  → Cambiar pestaña\nTab         → Indenta</pre>`
+  'Atajos': `<pre>Ctrl+Enter  → Ejecutar\nCtrl+S      → Guardar Pen\nCtrl+1/2/3  → Cambiar pestaña\nTab         → Indenta</pre>`
 };
 
 function renderCheatsheet() {
@@ -958,8 +958,8 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     const el = document.activeElement;
     const s = el.selectionStart, end = el.selectionEnd;
-    el.value = el.value.substring(0, s) + '  ' + el.value.substring(end);
-    el.selectionStart = el.selectionEnd = s + 2;
+    el.value = el.value.substring(0, s) + (penSettings.indent === 'tab' ? '\t' : ' '.repeat(Number(penSettings.indent) || 2)) + el.value.substring(end);
+    el.selectionStart = el.selectionEnd = s + (penSettings.indent === 'tab' ? 1 : (Number(penSettings.indent) || 2));
     scheduleRun();
   }
 });
