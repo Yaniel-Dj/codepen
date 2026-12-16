@@ -269,7 +269,13 @@ let currentPenId = null;
 let isDragging = false;
 let debounceTimer = null;
 let currentTab = 'html';
-let completedLessons = new Set(JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]'));
+let completedLessons = new Set();
+let runSequence = 0;
+let runTimer = null;
+try {
+  const savedProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
+  if (Array.isArray(savedProgress)) completedLessons = new Set(savedProgress.filter(n => Number.isInteger(n) && n >= 0 && n < 1000));
+} catch (e) { completedLessons = new Set(); }
 
 const $ = (id) => document.getElementById(id);
 
@@ -290,7 +296,10 @@ const sidebar = $('sidebar');
 function uid() { return 'pen_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
 function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function getCurrentPen() { return pens.find(p => p.id === currentPenId); }
-function saveProgress() { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...completedLessons])); }
+function saveProgress() {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...completedLessons])); }
+  catch (e) { statusLine.textContent = '⚠ No se pudo guardar el progreso (almacenamiento lleno o bloqueado)'; }
+}
 
 function saveAll() {
   try { syncCurrentPenFromEditors(); localStorage.setItem(STORAGE_KEY, JSON.stringify({ pens, currentPenId })); }
@@ -300,7 +309,15 @@ function saveAll() {
 function loadAll() {
   try {
     const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (data && Array.isArray(data.pens) && data.pens.length > 0) { pens = data.pens; currentPenId = data.currentPenId || pens[0].id; return; }
+    if (data && Array.isArray(data.pens) && data.pens.length > 0) {
+      const validPens = data.pens.filter(p => p && typeof p === 'object' && typeof p.id === 'string')
+        .map(p => ({ id: p.id, name: String(p.name || 'Pen importado').slice(0, 80), html: typeof p.html === 'string' ? p.html : '', css: typeof p.css === 'string' ? p.css : '', js: typeof p.js === 'string' ? p.js : '' }));
+      if (validPens.length) {
+        pens = validPens;
+        currentPenId = validPens.some(p => p.id === data.currentPenId) ? data.currentPenId : validPens[0].id;
+        return;
+      }
+    }
   } catch (e) {}
   const defaultPen = {
     id: uid(), name: 'Mi primer pen',
@@ -410,8 +427,11 @@ ${htmlEl.value}
 }
 
 function run() {
+  const sequence = ++runSequence;
+  clearTimeout(runTimer);
   previewStatus.textContent = 'Ejecutando...'; preview.srcdoc = '';
-  setTimeout(() => {
+  runTimer = setTimeout(() => {
+    if (sequence !== runSequence) return;
     preview.srcdoc = buildDocument(); saveAll();
     previewStatus.textContent = 'Listo';
     statusLine.textContent = '✅ Ejecutado · ' + new Date().toLocaleTimeString();
@@ -447,7 +467,11 @@ function addConsoleLine(level, args) {
 }
 
 window.addEventListener('message', (e) => {
-  if (e.data?.type === 'console') addConsoleLine(e.data.level, e.data.args);
+  if (e.source !== preview.contentWindow || !e.data || e.data.type !== 'console') return;
+  const level = ['log', 'warn', 'error'].includes(e.data.level) ? e.data.level : 'log';
+  if (!Array.isArray(e.data.args)) return;
+  const args = e.data.args.slice(0, 20).map(value => String(value).slice(0, 2000));
+  addConsoleLine(level, args);
 });
 
 const splitter = $('splitter');
@@ -480,7 +504,7 @@ $('newPenBtn').addEventListener('click', () => {
 });
 $('toggleSidebarBtn').addEventListener('click', () => {
   sidebar.classList.toggle('hidden');
-  localStorage.setItem(SIDEBAR_KEY, sidebar.classList.contains('hidden') ? '0' : '1');
+  try { localStorage.setItem(SIDEBAR_KEY, sidebar.classList.contains('hidden') ? '0' : '1'); } catch (e) {}
 });
 
 $('downloadBtn').addEventListener('click', () => {
@@ -489,24 +513,34 @@ $('downloadBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = (pen?.name || 'mi-pagina').replace(/[^a-z0-9]/gi, '-') + '.html';
-  a.click(); URL.revokeObjectURL(a.href);
+  a.click();
+  const objectUrl = a.href;
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 });
 
 $('importPenBtn').addEventListener('click', () => $('importFileInput').click());
 $('importFileInput').addEventListener('change', (e) => {
   const file = e.target.files[0]; if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('El archivo supera el límite de 2 MB.'); e.target.value = ''; return; }
   const reader = new FileReader();
   reader.onload = (ev) => {
     try {
       const data = JSON.parse(ev.target.result);
-      if (data.pens && Array.isArray(data.pens)) {
-        const imported = data.pens.map(p => ({ id: uid(), name: p.name || 'Importado', html: p.html || '', css: p.css || '', js: p.js || '' }));
-        pens.push(...imported); currentPenId = imported[0].id;
-        loadPenIntoEditors(imported[0]); renderPensList(); saveAll(); run();
-      } else alert('Formato no válido.');
-    } catch (err) { alert('Error al importar: ' + err.message); }
+      if (!data || !Array.isArray(data.pens) || data.pens.length === 0 || data.pens.length > 100) throw new Error('El JSON debe contener entre 1 y 100 proyectos.');
+      const imported = data.pens.filter(p => p && typeof p === 'object').map(p => {
+        const field = key => typeof p[key] === 'string' ? p[key].slice(0, 500000) : '';
+        return { id: uid(), name: String(p.name || 'Importado').slice(0, 80), html: field('html'), css: field('css'), js: field('js') };
+      });
+      if (!imported.length) throw new Error('No se encontraron proyectos válidos.');
+      if (pens.length + imported.length > 200) throw new Error('El límite es de 200 proyectos guardados.');
+      pens.push(...imported); currentPenId = imported[0].id;
+      loadPenIntoEditors(imported[0]); renderPensList(); saveAll(); run();
+      statusLine.textContent = '✅ ' + imported.length + ' proyecto(s) importado(s)';
+    } catch (err) { alert('No se pudo importar: ' + err.message); }
+    finally { e.target.value = ''; }
   };
-  reader.readAsText(file); e.target.value = '';
+  reader.onerror = () => { alert('No se pudo leer el archivo.'); e.target.value = ''; };
+  reader.readAsText(file);
 });
 
 $('formatBtn').addEventListener('click', () => {
@@ -518,17 +552,12 @@ $('formatBtn').addEventListener('click', () => {
 });
 
 function formatCSS(css) {
-  return css.replace(/\s*{\s*/g, ' {\n  ').replace(/;\s*/g, ';\n  ').replace(/\s*}\s*/g, '\n}\n\n').replace(/\n\s*\n/g, '\n\n').replace(/ {2}\n}/g, '\n}').trim();
+  // Sin un parser CSS, solo normalizamos espacios finales para no alterar strings ni reglas.
+  return css.split('\n').map(line => line.replace(/[ \t]+$/g, '')).join('\n').trim();
 }
 function formatJS(js) {
-  let ind = 0;
-  return js.split('\n').map(line => {
-    const t = line.trim();
-    if (t.startsWith('}') || t.startsWith(']') || t.startsWith(')')) ind--;
-    const r = '  '.repeat(Math.max(0, ind)) + t;
-    if (t.endsWith('{') || t.endsWith('[') || t.endsWith('(')) ind++;
-    return r;
-  }).join('\n');
+  // Sin un parser JavaScript, evitamos reindentar bloques de forma heurística y romper código válido.
+  return js.split('\n').map(line => line.replace(/[ \t]+$/g, '')).join('\n').trim();
 }
 
 document.querySelectorAll('.responsive-btns button').forEach(btn => {
