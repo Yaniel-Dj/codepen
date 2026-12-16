@@ -229,6 +229,46 @@ button.secondary,.toggle-sidebar{background:#292d37;color:#e7e9ed;border:1px sol
 .splitter{display:none}
 @media(max-width:850px){.editor-panel{height:58%}.editor-container{grid-template-columns:repeat(3,minmax(260px,1fr));overflow-x:auto}.preview-panel{height:42%}.code-panel{min-width:260px}.CodeMirror{min-width:260px}.settings-grid{grid-template-columns:1fr}}
 @media(max-width:560px){header{gap:4px;padding:6px}header h1{font-size:12px}.editor-panel{height:60%}.preview-panel{height:40%}.editor-container{grid-template-columns:repeat(3,minmax(240px,1fr))}}
+
+/* Light theme */
+body.light-theme{--bg:#f4f6f8;--panel:#ffffff;--panel2:#e9edf2;--border:#d4dae2;--text:#202631;--text-dim:#667085;--accent:#16864a;--accent-hover:#116c3b;--success:#16864a;background:var(--bg);color:var(--text)}
+body.light-theme .sidebar,body.light-theme header,body.light-theme .tabs,body.light-theme .preview-header,body.light-theme .code-panel-head,body.light-theme .console-header{background:#fff;color:#344054;border-color:#d4dae2}
+body.light-theme .sidebar{border-right-color:#d4dae2}
+body.light-theme header h1{color:#202631}
+body.light-theme .tab{background:#edf0f4;color:#667085}
+body.light-theme .tab.active{background:#fff;color:#202631}
+body.light-theme .code-panel,body.light-theme .editor-container,body.light-theme .CodeMirror,body.light-theme .CodeMirror-gutters{background:#fff!important;color:#202631!important}
+body.light-theme .CodeMirror-gutters{border-right-color:#e1e5eb}
+body.light-theme .CodeMirror-linenumber{color:#98a2b3}
+body.light-theme .CodeMirror-cursor{border-left-color:#202631}
+body.light-theme .code-panel-head{color:#344054}
+body.light-theme .preview-header .responsive-btns button{background:#f0f2f5;color:#475467;border-color:#d0d5dd}
+body.light-theme .preview-header .responsive-btns button.active{background:#16864a;color:#fff;border-color:#16864a}
+body.light-theme .console-panel{background:#f8fafc;color:#202631}
+body.light-theme .console-line{border-bottom-color:#e4e7ec}
+body.light-theme .console-command{background:#fff;border-color:#d4dae2}
+body.light-theme .console-command input{color:#202631}
+body.light-theme .status-bar{background:#fff;color:#667085;border-color:#d4dae2}
+body.light-theme button.secondary,body.light-theme .toggle-sidebar{background:#f0f2f5;color:#344054;border-color:#d0d5dd}
+body.light-theme .modal,body.light-theme .tutor-panel{background:#fff;color:#202631;border-color:#d0d5dd}
+body.light-theme .modal-header,body.light-theme .tutor-header,body.light-theme .tutor-footer{background:#f8fafc;color:#202631;border-color:#d0d5dd}
+body.light-theme .settings-field input,body.light-theme .settings-field textarea,body.light-theme .settings-field select{background:#fff;color:#202631;border-color:#d0d5dd}
+body.light-theme .template-card{background:#f8fafc;border-color:#d0d5dd}
+body.light-theme .template-card h3,body.light-theme .tutor-body p{color:#202631}
+body.light-theme .tutor-body code,body.light-theme .tutor-body pre{background:#f0f2f5;color:#344054}
+body.light-theme .editor-container textarea{background:#fff;color:#202631}
+.preview-tools{display:flex;gap:5px;margin-left:8px}
+.preview-tools button{padding:3px 9px;font-size:14px;line-height:1.2}
+.preview-panel{position:relative}
+.preview-panel.minimized{height:38px!important;min-height:38px!important;flex:0 0 38px!important}
+.preview-panel.minimized iframe{display:none}
+.work-area.preview-maximized{position:relative}
+.work-area.preview-maximized .editor-panel{display:none!important}
+.work-area.preview-maximized .preview-panel{position:absolute;inset:0;width:100%;height:100%!important;min-height:0;z-index:30;border:0}
+.work-area.preview-maximized .preview-panel iframe{display:block;flex:1;min-height:0}
+.work-area.preview-maximized .preview-panel.minimized{height:38px!important}
+@media(max-width:850px){.work-area.preview-maximized .preview-panel{height:100%!important}}
+
 </style>
 </head>
 <body>
@@ -239,7 +279,7 @@ button.secondary,.toggle-sidebar{background:#292d37;color:#e7e9ed;border:1px sol
 <div class="app-main">
   <header>
     <h1>CodePen <span>Local</span></h1>
-    <button id="runBtn" title="Ctrl+Enter">▶ Run</button><button class="secondary" id="clearEditorsBtn" title="Vaciar HTML, CSS y JS">🗑 Limpiar</button><button class="secondary" id="saveBtn" title="Ctrl+S">Save</button><button class="secondary" id="settingsBtn">⚙ Settings</button>
+    <button id="runBtn" title="Ctrl+Enter">▶ Run</button><button class="secondary" id="clearEditorsBtn" title="Vaciar HTML, CSS y JS">🗑 Limpiar</button><button class="secondary" id="saveBtn" title="Ctrl+S">Save</button><button class="secondary" id="settingsBtn">⚙ Settings</button><button class="secondary" id="themeToggleBtn" title="Cambiar tema">☀️ Modo claro</button>
   </header>
 
   <div class="work-area">
@@ -258,7 +298,7 @@ button.secondary,.toggle-sidebar{background:#292d37;color:#e7e9ed;border:1px sol
 
     <div class="splitter" id="splitter"></div>
 
-    <div class="preview-panel">
+    <div class="preview-panel" id="previewPanel">
       <div class="preview-header">
         <span>Result</span>
         <div class="responsive-btns">
@@ -267,6 +307,7 @@ button.secondary,.toggle-sidebar{background:#292d37;color:#e7e9ed;border:1px sol
           <button data-width="mobile" title="Móvil 375px">📱</button>
         </div>
         <span id="previewStatus" style="font-size:11px;">Listo</span>
+        <div class="preview-tools"><button class="secondary" id="minimizePreviewBtn" title="Minimizar vista previa">－</button><button class="secondary" id="maximizePreviewBtn" title="Maximizar vista previa">⛶</button></div>
       </div>
       <iframe id="preview" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
     </div>
@@ -548,6 +589,36 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
+
+const THEME_KEY='yaniel-codepen-theme';
+function applyTheme(theme){
+  const light=theme==='light';
+  document.body.classList.toggle('light-theme',light);
+  const btn=$('themeToggleBtn');
+  if(btn){btn.textContent=light?'🌙 Modo oscuro':'☀️ Modo claro';btn.title=light?'Cambiar a modo oscuro':'Cambiar a modo claro';}
+  try{localStorage.setItem(THEME_KEY,light?'light':'dark');}catch(e){}
+  refreshCodeEditors();
+}
+function setupPreviewControls(){
+  const panel=$('previewPanel'),area=document.querySelector('.work-area');
+  $('themeToggleBtn').addEventListener('click',()=>applyTheme(document.body.classList.contains('light-theme')?'dark':'light'));
+  $('maximizePreviewBtn').addEventListener('click',()=>{
+    const maximized=area.classList.toggle('preview-maximized');
+    $('maximizePreviewBtn').textContent=maximized?'⛶':'⛶';
+    $('maximizePreviewBtn').title=maximized?'Restaurar vista previa':'Maximizar vista previa';
+    if(maximized){panel.classList.remove('minimized');$('minimizePreviewBtn').textContent='－';}
+    setTimeout(refreshCodeEditors,80);
+  });
+  $('minimizePreviewBtn').addEventListener('click',()=>{
+    if(area.classList.contains('preview-maximized'))area.classList.remove('preview-maximized');
+    const minimized=panel.classList.toggle('minimized');
+    $('minimizePreviewBtn').textContent=minimized?'＋':'－';
+    $('minimizePreviewBtn').title=minimized?'Restaurar vista previa':'Minimizar vista previa';
+  });
+  let savedTheme='dark';try{savedTheme=localStorage.getItem(THEME_KEY)||'dark';}catch(e){}
+  applyTheme(savedTheme);
+}
+
 $('runBtn').addEventListener('click', run);
 $('clearEditorsBtn').addEventListener('click', () => {
   if (!confirm('¿Vaciar todo el código de HTML, CSS y JS?')) return;
@@ -611,6 +682,7 @@ function init() {
   loadAll();
   initCodeEditors();
   setupClassicControls();
+  setupPreviewControls();
   const pen = getCurrentPen();
   if (pen) loadPenIntoEditors(pen);
   renderPensList();
