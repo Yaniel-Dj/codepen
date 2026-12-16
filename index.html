@@ -239,7 +239,7 @@ button.secondary,.toggle-sidebar{background:#292d37;color:#e7e9ed;border:1px sol
 <div class="app-main">
   <header>
     <h1>CodePen <span>Local</span></h1>
-    <button id="runBtn" title="Ctrl+Enter">▶ Run</button><button class="secondary" id="saveBtn" title="Ctrl+S">Save</button><button class="secondary" id="settingsBtn">⚙ Settings</button>
+    <button id="runBtn" title="Ctrl+Enter">▶ Run</button><button class="secondary" id="clearEditorsBtn" title="Vaciar HTML, CSS y JS">🗑 Limpiar</button><button class="secondary" id="saveBtn" title="Ctrl+S">Save</button><button class="secondary" id="settingsBtn">⚙ Settings</button>
   </header>
 
   <div class="work-area">
@@ -549,6 +549,15 @@ document.querySelectorAll('.tab').forEach(tab => {
 });
 
 $('runBtn').addEventListener('click', run);
+$('clearEditorsBtn').addEventListener('click', () => {
+  if (!confirm('¿Vaciar todo el código de HTML, CSS y JS?')) return;
+  setEditorValue('html', '');
+  setEditorValue('css', '');
+  setEditorValue('js', '');
+  saveCodeEditors();
+  scheduleRun();
+  statusLine.textContent = '✓ Los tres editores se han limpiado';
+});
 $('clearConsoleBtn').addEventListener('click', () => { consoleOutput.innerHTML = ''; });
 $('toggleConsoleBtn').addEventListener('click', () => {
   consolePanel.classList.toggle('open');
