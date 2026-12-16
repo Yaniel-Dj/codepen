@@ -444,12 +444,14 @@ let penSettings=(()=>{try{return {...defaultPenSettings,...JSON.parse(localStora
 function persistPenSettings(){try{localStorage.setItem(PEN_SETTINGS_KEY,JSON.stringify(penSettings));}catch(e){statusLine.textContent='⚠ No se pudieron guardar los ajustes';}}
 function openPenSettings(){const p=getCurrentPen();$('settingTitle').value=penSettings.title||p?.name||'';$('htmlClasses').value=penSettings.htmlClasses;$('headContent').value=penSettings.head;$('externalCss').value=penSettings.externalCss;$('externalJs').value=penSettings.externalJs;$('indentSize').value=penSettings.indent;$('autoPreview').checked=penSettings.autoPreview;$('settingsModal').classList.add('open');}
 function applyPenSettings(){penSettings={title:$('settingTitle').value.trim(),htmlClasses:$('htmlClasses').value.trim(),head:$('headContent').value,externalCss:$('externalCss').value,externalJs:$('externalJs').value,indent:$('indentSize').value,autoPreview:$('autoPreview').checked};const p=getCurrentPen();if(p&&penSettings.title){p.name=penSettings.title;renderPensList();}persistPenSettings();$('settingsModal').classList.remove('open');run();}
-function resourceTags(value,kind){return String(value||'').split(/\\r?\\n/).map(v=>v.trim()).filter(v=>/^https:\\/\\//i.test(v)).slice(0,20).map(url=>kind==='css'?'<link rel="stylesheet" href="'+url.replace(/"/g,'&quot;')+'">':'<script src="'+url.replace(/"/g,'&quot;')+'"><\\/script>').join('');}
-\nfunction buildDocument() {
+function resourceTags(value,kind){return String(value||'').split(String.fromCharCode(10)).map(v=>v.trim()).filter(v=>v.toLowerCase().startsWith('https://')).slice(0,20).map(url=>kind==='css'?'<link rel="stylesheet" href="'+url.replace(/"/g,'&quot;')+'">':'<script src="'+url.replace(/"/g,'&quot;')+'"><\/script>').join('');}
+
+function buildDocument() {
   return `<!DOCTYPE html>
 <html class="${escapeHtml(penSettings.htmlClasses)}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${penSettings.head}${resourceTags(penSettings.externalCss,"css")}<style>${cssEl.value}</style></head>
 <body>
 ${htmlEl.value}
+${resourceTags(penSettings.externalJs,"js")}
 <script>
 (function() {
   const _log = console.log, _warn = console.warn, _error = console.error;
@@ -463,7 +465,7 @@ ${htmlEl.value}
   console.error = function(...a) { send('error', a); _error.apply(console, a); };
   window.addEventListener('error', e => send('error', [e.message + ' (línea ' + e.lineno + ')']));
   window.addEventListener('unhandledrejection', e => send('error', ['Unhandled: ' + (e.reason?.message || e.reason)]));
-  try { ${resourceTags(penSettings.externalJs,"js")} ${jsEl.value} } catch(e) { send('error', [e.message]); }
+  try { ${jsEl.value} } catch(e) { send('error', [e.message]); }
 })();
 <\/script>
 </body></html>`;
@@ -965,6 +967,13 @@ document.addEventListener('keydown', (e) => {
 [htmlEl, cssEl, jsEl].forEach(el => el.addEventListener('input', scheduleRun));
 
 function init() {
+  $('settingsBtn').addEventListener('click',openPenSettings);
+  $('closeSettingsBtn').addEventListener('click',()=>$('settingsModal').classList.remove('open'));
+  $('cancelSettingsBtn').addEventListener('click',()=>$('settingsModal').classList.remove('open'));
+  $('applySettingsBtn').addEventListener('click',applyPenSettings);
+  $('settingsModal').addEventListener('click',e=>{if(e.target.id==='settingsModal')e.currentTarget.classList.remove('open');});
+  $('saveBtn').addEventListener('click',()=>{syncCurrentPenFromEditors();saveAll();statusLine.textContent='✓ Saved locally';});
+  $('autoRun').checked=penSettings.autoPreview;
   const sv = localStorage.getItem(SIDEBAR_KEY);
   if (sv === '0') sidebar.classList.add('hidden');
   loadAll();
